@@ -6,6 +6,10 @@
         <nav>
             <a href="/">Home</a>
         </nav>
+        <br>
+        <form method="GET" action="{% url 'home' %}">
+            <input type="text" name="q" placeholder="Search...">
+        </form>
         <hr>
 
         {% block content %}
