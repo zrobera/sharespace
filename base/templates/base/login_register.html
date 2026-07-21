@@ -1,0 +1,36 @@
+{% extends 'main.html' %}
+
+{% block content %}
+
+{% if error %}
+    <p style="color: red;"><strong>{{ error }}</strong></p>
+{% endif %}
+
+{% if page == 'login' %}
+<div>
+    <form method="POST">
+        {% csrf_token %}
+        <label for="username">Username:</label>
+        <input type="text" name="username" placeholder="Username" />
+        <input type="password" name="password" placeholder="Password">
+        <input type="submit" value="Login">
+    </form>
+
+        <p>Don't have an account? <a href="{% url 'register' %}">Register here</a></p>
+</div>
+
+{% else %}
+
+<div>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <input type="submit" value="Register">
+        <p>Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+    </form>
+</div>
+
+{% endif %}
+
+
+{% endblock content%}
