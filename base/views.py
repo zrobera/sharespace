@@ -3,6 +3,7 @@ from django.shortcuts import redirect, render
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q
+from django.contrib.auth.models import User
 from .models import Room, Topic, Message
 from .form import RoomForm
 from django.contrib.auth import authenticate, login, logout
@@ -64,7 +65,8 @@ def home(request):
             | Q(description__icontains=q)
         )
     )
-    context = {"rooms": rooms, "topics": topics}
+    room_messages = Message.objects.filter(Q(room__topic__name__icontains=q))
+    context = {"rooms": rooms, "topics": topics, "room_messages": room_messages}
     return render(request, "base/home.html", context)
 
 
@@ -93,7 +95,9 @@ def createRoom(request):
     if request.method == "POST":
         form = RoomForm(request.POST)
         if form.is_valid():
-            form.save()
+            room = form.save(commit=False)
+            room.host = request.user
+            room.save()
             return redirect("home")
     context = {"form": form}
     return render(request, "base/room_form.html", context)
@@ -136,3 +140,12 @@ def deleteMessage(request, pk):
         return redirect("home")
     context = {"obj": message}
     return render(request, "base/delete.html", context)
+
+
+def userProfile(request, pk):
+    user = User.objects.get(id=pk)
+    rooms = user.room_set.all()
+    room_messages = user.message_set.all()
+    topics = Topic.objects.all()
+    context = {'user': user, 'rooms': rooms, 'room_messages': room_messages, 'topics': topics}
+    return render(request, "base/profile.html", context)

@@ -1,34 +1,22 @@
-{% extends 'main.html' %}
-
-{% block content %}
+{% extends 'main.html' %} {% block content %}
 <style>
-    .home-container {
-        display: grid;
-        grid-template-columns: 1fr 3fr;
-        gap: 20px;
-    }
+  .home-container {
+    display: grid;
+    grid-template-columns: 1fr 3fr 1fr;
+    gap: 20px;
+  }
 </style>
-
 <h1>Rooms</h1>
 <div class="home-container">
+  <div>{% include 'base/topics_component.html'%}</div>
+  <div>
+    <h3>{{ rooms.count }} rooms available</h3>
+    <a href="{% url 'create-room' %}">Create Room</a>
+    <hr />
     <div>
-        <h3>Browse Topics</h3>
-        <ul>
-            {% for topic in topics %}
-                <li><a href="{% url 'home' %}?q={{ topic.name }}">{{ topic.name }}</a></li>
-            {% endfor %}
-        </ul>
-        <hr>
+      {% include 'base/feed_component.html'%}
     </div>
-    <div>
-        <a href="{% url 'create-room' %}">Create Room</a>
-        <ul>
-            {% for room in rooms %}
-                <li><a href="{% url 'room' room.id %}">{{ room.name }}</a></li>
-                <li><a href="{% url 'update-room' room.id %}">Update</a></li>
-                <li><a href="{% url 'delete-room' room.id %}">Delete</a></li>
-            {% endfor %}
-        </ul>
-    </div>
+  </div>
+  <div>{% include 'base/activity_component.html'%}</div>
 </div>
 {% endblock %}
