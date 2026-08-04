@@ -1,13 +1,14 @@
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
+from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
-from django.contrib.auth.decorators import login_required
-from django.contrib import messages
-from django.db.models import Q
-from django.contrib.auth.models import User
-from .models import Room, Topic, Message
+
 from .form import RoomForm
-from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.forms import UserCreationForm
+from .models import Message, Room, Topic
 
 
 def loginPage(request):
@@ -59,11 +60,7 @@ def home(request):
     rooms = Room.objects.all()
     topics = Topic.objects.all()
     rooms = Room.objects.filter(
-        (
-            Q(topic__name__icontains=q)
-            | Q(name__icontains=q)
-            | Q(description__icontains=q)
-        )
+        Q(topic__name__icontains=q) | Q(name__icontains=q) | Q(description__icontains=q)
     )
     room_messages = Message.objects.filter(Q(room__topic__name__icontains=q))
     context = {"rooms": rooms, "topics": topics, "room_messages": room_messages}
@@ -72,7 +69,7 @@ def home(request):
 
 def room(request, pk):
     singleroom = Room.objects.get(id=pk)
-    messages = singleroom.message_set.all().order_by("-created")
+    room_messages = singleroom.message_set.all().order_by("-created")
     participants = singleroom.participants.all()
 
     if request.method == "POST":
@@ -85,21 +82,28 @@ def room(request, pk):
     return render(
         request,
         "base/room.html",
-        {"room": singleroom, "messages": messages, "participants": participants},
+        {
+            "room": singleroom,
+            "room_messages": room_messages,
+            "participants": participants,
+        },
     )
 
 
 @login_required(login_url="login")
 def createRoom(request):
     form = RoomForm()
+    topics = Topic.objects.all()
     if request.method == "POST":
         form = RoomForm(request.POST)
         if form.is_valid():
+            topic, _ = Topic.objects.get_or_create(name=request.POST.get("topic"))
             room = form.save(commit=False)
             room.host = request.user
+            room.topic = topic
             room.save()
             return redirect("home")
-    context = {"form": form}
+    context = {"form": form, "topics": topics}
     return render(request, "base/room_form.html", context)
 
 
@@ -107,12 +111,16 @@ def createRoom(request):
 def updateRoom(request, pk):
     room = Room.objects.get(id=pk)
     form = RoomForm(instance=room)
+    topics = Topic.objects.all()
     if request.method == "POST":
         form = RoomForm(request.POST, instance=room)
         if form.is_valid():
-            form.save()
+            topic, _ = Topic.objects.get_or_create(name=request.POST.get("topic"))
+            room = form.save(commit=False)
+            room.topic = topic
+            room.save()
             return redirect("home")
-    context = {"form": form}
+    context = {"form": form, "topics": topics, "room": room}
     return render(request, "base/room_form.html", context)
 
 
@@ -147,5 +155,10 @@ def userProfile(request, pk):
     rooms = user.room_set.all()
     room_messages = user.message_set.all()
     topics = Topic.objects.all()
-    context = {'user': user, 'rooms': rooms, 'room_messages': room_messages, 'topics': topics}
+    context = {
+        "user": user,
+        "rooms": rooms,
+        "room_messages": room_messages,
+        "topics": topics,
+    }
     return render(request, "base/profile.html", context)
