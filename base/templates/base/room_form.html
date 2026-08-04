@@ -22,9 +22,11 @@
                 <div class="layout__body">
                     <form class="form" method="POST">
                         {% csrf_token %}
+                        {{ form.non_field_errors }}
                         <div class="form__group">
                             <label for="room_name">Room Name</label>
                             {{ form.name }}
+                            {{ form.name.errors }}
                         </div>
                         <div class="form__group">
                             <label for="room_topic">Topic</label>
@@ -40,6 +42,7 @@
                         <div class="form__group">
                             <label for="room_description">Description</label>
                             {{ form.description }}
+                            {{ form.description.errors }}
                         </div>
                         <div class="form__action">
                             <a class="btn btn--dark" href="index.html">Cancel</a>

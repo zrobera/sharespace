@@ -7,7 +7,7 @@ from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 
-from .form import RoomForm
+from .form import RoomForm, UserForm
 from .models import Message, Room, Topic
 
 
@@ -162,3 +162,15 @@ def userProfile(request, pk):
         "topics": topics,
     }
     return render(request, "base/profile.html", context)
+
+@login_required(login_url="login")
+def updateUser(request):
+    user = request.user
+    form = UserForm(instance=user)
+    if request.method == "POST":
+        form = UserForm(request.POST, instance=user)
+        if form.is_valid():
+            form.save()
+            return redirect('user-profile', pk=user.id)
+
+    return render(request, "base/update-user.html", {"form": form})
